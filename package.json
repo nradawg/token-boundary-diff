@@ -1,0 +1,17 @@
+{
+  "name": "token-boundary-diff",
+  "version": "0.1.0",
+  "description": "Diff two prompt versions in token space and report the shared prefix a runtime will actually reuse, not the one a character diff promises.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist", "README.md", "LICENSE"],
+  "repository": { "type": "git", "url": "git+https://github.com/nradawg/token-boundary-diff.git" },
+  "scripts": { "build": "tsc", "prepack": "npm run build", "test": "vitest run" },
+  "keywords": ["llm", "tokens", "tokenizer", "prompt", "cache", "diff", "bpe"],
+  "author": "Nick Raddon",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "devDependencies": { "@types/node": "^26.1.2", "typescript": "^5.5.0", "vitest": "^2.0.0" }
+}
