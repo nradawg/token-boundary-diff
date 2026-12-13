@@ -81,6 +81,20 @@ whitespace, which is exactly the edit a text diff reports as cosmetic. Move the 
 later in the prompt, or lower the threshold to match what the tokenizer actually allows.
 ```
 
+**`tokenizerFromCodec` adapts a real tokenizer.** Tokenizer libraries expose `encode(text)` returning ids and `decode(ids)` returning a string or UTF-8 bytes, not `{ id, text }` pairs. Pass that pair in and get a `Tokenizer` back:
+
+```ts
+import { diffPromptVersions, tokenizerFromCodec } from 'token-boundary-diff';
+
+const tokenize = tokenizerFromCodec({
+  encode: (text) => enc.encode(text),   // number[] or a typed array
+  decode: (ids) => enc.decode(ids),     // string or Uint8Array
+});
+diffPromptVersions(previous, current, { tokenize });
+```
+
+Ids are decoded in the smallest runs that reproduce the input, so a character whose bytes are split across tokens stays whole: the tokens before the last one in the run cover no characters and the last one carries the character. Decoding ids one at a time turns each half into U+FFFD. A codec that adds special tokens with visible text, normalizes, or truncates is refused with `badTokenizer`. Decode is called at least once per token, so this costs more than the tokenizer alone.
+
 `sketchBpeTokenizer` ships with the library for tests and demonstrations. It is a real byte-pair implementation over a small merge table, with the two properties that matter reproduced faithfully: merges are ranked rather than greedy left to right, and pre-tokenization attaches a leading space to the following word. It is not any model's vocabulary. Use the tokenizer of the model you are actually calling.
 
 ## Known limitations
@@ -103,7 +117,7 @@ later in the prompt, or lower the threshold to match what the tokenizer actually
 
 ```bash
 npm install
-npm test   # 101 tests: boundary shifts, whitespace edits, block quantization, tokenizer contract
+npm test   # 119 tests: boundary shifts, whitespace edits, block quantization, tokenizer contract, codec adapter
 ```
 
 The naive implementation is written out in the tests, in full, and asserted to disagree with the honest one.
