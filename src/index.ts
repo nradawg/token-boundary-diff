@@ -44,3 +44,4 @@
 export * from './tokens.js';
 export * from './prefix.js';
 export * from './diff.js';
+export * from './encoder.js';
